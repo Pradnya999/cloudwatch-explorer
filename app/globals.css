@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+body {
+  background: #030712; /* gray-950 */
+  color: #e5e7eb;      /* gray-200 */
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #111827; }
+::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+/* Text search highlight */
+mark {
+  background: #78350f;
+  color: #fef08a;
+  border-radius: 2px;
+  padding: 0 1px;
+}
