@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { DescribeLogGroupsCommand } from "@aws-sdk/client-cloudwatch-logs";
 import { getClient } from "@/lib/aws";
 
+function isAccessDenied(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const name = (err as { name?: string }).name ?? "";
+  const msg = err.message ?? "";
+  return name === "AccessDeniedException" || msg.includes("not authorized") || msg.includes("AccessDenied");
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const region = searchParams.get("region") ?? "us-east-1";
@@ -12,7 +19,6 @@ export async function GET(req: NextRequest) {
     const groups = [];
     let nextToken: string | undefined;
 
-    // DescribeLogGroups is paginated — fetch all pages
     do {
       const res = await client.send(
         new DescribeLogGroupsCommand({ nextToken, limit: 50 })
@@ -27,8 +33,11 @@ export async function GET(req: NextRequest) {
       nextToken = res.nextToken;
     } while (nextToken);
 
-    return NextResponse.json(groups);
+    return NextResponse.json({ groups });
   } catch (err: unknown) {
+    if (isAccessDenied(err)) {
+      return NextResponse.json({ groups: [], accessDenied: true });
+    }
     const message = err instanceof Error ? err.message : String(err);
     return NextResponse.json({ error: message }, { status: 500 });
   }
